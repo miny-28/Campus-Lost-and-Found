@@ -91,7 +91,12 @@ bool updateFoundItem(int tag) {
 	cout << "Enter date: "; cin >> x->dateFound;
 	cout << "Enter description: "; cin >> x->description;
 	cout << "Enter status: "; cin >> x->status;
-	while (x->status != "Available" && x->status != "Claimed" && x->status != "Returned") {
+	while (x->status != "Available" &&
+		x->status != "available" &&
+		x->status != "Claimed" &&
+		x->status != "claimed" &&
+		x->status != "Returned" &&
+		x->status != "returned") {
 		cout << "Invalid status, enter again: ";
 		cin >> x->status;
 	}
