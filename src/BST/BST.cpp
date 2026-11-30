@@ -1,4 +1,6 @@
-#include "BST.h"
+#include "BST.H"
+#include <iostream>
+using namespace std;
 
 bool isEmpty(BSTNode* root) { return root == NULL; }
 

@@ -5,11 +5,11 @@ using namespace std;
 Node* head = NULL;
 int count = 0;
 
-bool isEmpty() {
-	if (head == NULL)
-		return true;
-	else
-		return false;
+bool isListEmpty() {
+    if (head == NULL)
+                     return true;
+    else
+                     return false;
 }
 
 int getSize() {
