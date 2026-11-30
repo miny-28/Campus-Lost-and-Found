@@ -3,8 +3,8 @@
 #include "FoundItem.h"
 
 struct Node {
-	FoundItem data;
-	Node* next;
+    FoundItem data;
+    Node* next;
 };
 
 bool insertFoundItem(FoundItem x);
@@ -13,6 +13,6 @@ FoundItem* searchFoundItem(int tag);
 bool updateFoundItem(int tag);
 void displayAllFoundItems();
 int getSize();
-bool isEmpty();
+bool isListEmpty();
 
 #endif

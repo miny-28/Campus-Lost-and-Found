@@ -1,6 +1,6 @@
 #pragma once
 #include <string>
-#include "FoundItem.h"
+#include "../Linked List/FoundItem.h"
 using namespace std;
 
 int linearSearch(FoundItem arr[], int n, string key, int field, int result[]);

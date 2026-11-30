@@ -1,17 +1,14 @@
-#include <iostream>
-#include <string>
-using namespace std;
+#ifndef RECENTCLAIMSSTACK_H
+#define RECENTCLAIMSSTACK_H
+#include "../Claim.h"
 
-struct Claim {
-    int claimId, itemTag;
-    string studentId, studentName;
-    string claimDescription, dateSubmitted, status;
-};
-
-bool isEmpty();
+bool isStackEmpty();
 bool isFull();
-int size();
+int stackSize();
+
 void push(Claim c);
 void pop();
 void peek();
-void display();
+void displayStack();
+
+#endif

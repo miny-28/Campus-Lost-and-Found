@@ -1,18 +1,8 @@
 #pragma once
 #include <iostream>
 #include <string>
+#include "../Linked List/FoundItem.h"
 using namespace std;
-
-struct FoundItem {
-    int tag;
-    string itemName;
-    string category;
-    string color;
-    string locationFound;
-    string dateFound;
-    string description;
-    string status;
-};
 
 struct BSTNode {
     FoundItem* item;
