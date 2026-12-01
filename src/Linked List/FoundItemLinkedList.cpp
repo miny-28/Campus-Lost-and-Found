@@ -35,13 +35,13 @@ bool insertFoundItem(FoundItem x) {
         return false;
     }
 
-    if (x.status != "Available" &&
-        x.status != "Claimed" &&
-        x.status != "Returned") {
+    if (x.status != "Available" && x.status != "available" &&
+    x.status != "Claimed" && x.status != "claimed" &&
+    x.status != "Returned" && x.status != "returned") {
 
-        cout << "Invalid status" << endl;
-        return false;
-    }
+    cout << "Invalid status" << endl;
+    return false;
+}
 
     Node* newNode = new Node;
 

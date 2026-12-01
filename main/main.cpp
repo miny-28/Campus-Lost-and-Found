@@ -4,7 +4,7 @@
 #include "../src/queue/ClaimQueue.h"
 #include "../src/stack/RecentClaimsStack.h"
 #include "../src/search-sort/SearchSort.h"
-
+#include <iostream>
 using namespace std;
 
 int main() {
@@ -203,38 +203,40 @@ int main() {
         }
 
         case 12: {
-            Claim c;
+    Claim c;
 
-            cout << "Enter claim ID: ";
-            cin >> c.claimId;
+    cout << "Enter claim ID: ";
+    cin >> c.claimId;
 
-            cout << "Enter item tag: ";
-            cin >> c.itemTag;
+    cout << "Enter item tag: ";
+    cin >> c.itemTag;
 
-            if (search(root, c.itemTag) == NULL) {
-                cout << "Item not found.\n";
-                break;
-            }
+    if (search(root, c.itemTag) == NULL) {
+        cout << "Item not found.\n";
+        break;
+    }
 
-            cout << "Enter student ID: ";
-            cin >> c.studentId;
+    cout << "Enter student ID: ";
+    cin >> c.studentId;
 
-            cout << "Enter student name: ";
-            cin >> c.studentName;
+    cout << "Enter student name: ";
+    cin >> c.studentName;
 
-            cout << "Enter description: ";
-            cin >> c.claimDescription;
+    cout << "Enter description: ";
+    cin >> c.claimDescription;
 
-            cout << "Enter date: ";
-            cin >> c.dateSubmitted;
+    cout << "Enter date: ";
+    cin >> c.dateSubmitted;
 
-            enqueue(c);
+    if (enqueue(c)) {
+        cout << "Claim submitted.\n";
+    }
+    else {
+        cout << "Failed to submit claim.\n";
+    }
 
-            cout << "Claim submitted.\n";
-
-            break;
-        }
-
+    break;
+}
         case 13:
             displayQueue();
             break;
