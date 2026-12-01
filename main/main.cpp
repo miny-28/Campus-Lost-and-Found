@@ -1,10 +1,9 @@
-#include <iostream>
-#include "Linked List/FoundItemLinkedList.h"
-#include "BST/BST.H"
-#include "Claim.h"
-#include "queue/ClaimQueue.h"
-#include "stack/RecentClaimsStack.h"
-#include "search-sort/SearchSort.h"
+#include "../src/Linked List/FoundItemLinkedList.h"
+#include "../src/BST/BST.H"
+#include "../src/Claim.h"
+#include "../src/queue/ClaimQueue.h"
+#include "../src/stack/RecentClaimsStack.h"
+#include "../src/search-sort/SearchSort.h"
 
 using namespace std;
 
