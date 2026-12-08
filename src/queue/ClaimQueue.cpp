@@ -1,6 +1,6 @@
-
-#include <iostream>
 #include "ClaimQueue.h"
+#include "../stack/RecentClaimsStack.h"
+#include <iostream>
 using namespace std;
 
 struct ClaimNode {
@@ -8,101 +8,107 @@ struct ClaimNode {
     ClaimNode* next;
 };
 
-ClaimNode* claimFront = NULL;
-ClaimNode* claimRear = NULL;
-int claimCount = 0;
+static ClaimNode* claimFront = NULL;
+static ClaimNode* claimRear = NULL;
+static int claimCount = 0;
 
-bool isQueueEmpty() {
+static void copyText(char destination[], const char source[], int size) {
+    int i = 0;
+    while (i < size - 1 && source[i] != '\0') {
+        destination[i] = source[i];
+        i++;
+    }
+    destination[i] = '\0';
+}
+
+bool isQueueEmpty() { 
     return claimFront == NULL;
+ }
+int queueSize() { 
+    return claimCount; 
 }
 
-int queueSize() {
-    return claimCount;
+bool claimExistsInQueue(int claimId) {
+    ClaimNode* current = claimFront;
+    while (current != NULL) {
+        if (current->data.claimId == claimId) return true;
+        current = current->next;
+    }
+    return false;
 }
 
-bool enqueue(Claim c) {
-    if (c.claimId <= 0 || c.studentId == "" || c.studentName == "") {
-        cout << "Invalid claim" << endl;
+bool hasPendingClaimForItem(int itemTag) {
+    ClaimNode* current = claimFront;
+    while (current != NULL) {
+        if (current->data.itemTag == itemTag) return true;
+        current = current->next;
+    }
+    return false;
+}
+
+bool enqueue(const Claim& claim) {
+    if (claim.claimId <= 0 || claim.itemTag <= 0) {
+        cout << "Invalid claim information.\n";
+        return false;
+    }
+    if (claimExistsInQueue(claim.claimId) || claimExistsInStack(claim.claimId)) {
+        cout << "Claim ID already exists.\n";
         return false;
     }
 
-    ClaimNode* temp = claimFront;
-    while (temp != NULL) {
-        if (temp->data.claimId == c.claimId) {
-            cout << "Claim ID already exists" << endl;
-            return false;
-        }
-        temp = temp->next;
-    }
+    Claim newClaim = claim;
+    copyText(newClaim.status, "Pending", 20);
 
-    c.status = "Pending";
-
-    ClaimNode* newNode = new ClaimNode;
-    newNode->data = c;
-    newNode->next = NULL;
-
-    if (claimFront == NULL) {
-        claimFront = claimRear = newNode;
-    }
+    ClaimNode* node = new ClaimNode;
+    node->data = newClaim;
+    node->next = NULL;
+    if (claimFront == NULL) claimFront = claimRear = node;
     else {
-        claimRear->next = newNode;
-        claimRear = newNode;
+        claimRear->next = node;
+        claimRear = node;
     }
-
     claimCount++;
     return true;
 }
 
-bool dequeue(Claim &c) {
-    if (isQueueEmpty()) {
-        cout << "Queue is empty" << endl;
-        return false;
-    }
-
-    ClaimNode* temp = claimFront;
-    c = temp->data;
-
-    claimFront = claimFront->next;
-
+bool dequeue(Claim& claim) {
     if (claimFront == NULL)
-        claimRear = NULL;
-
-    delete temp;
+     return false;
+    ClaimNode* old = claimFront;
+    claim = old->data;
+    claimFront = claimFront->next;
+    if (claimFront == NULL)
+     claimRear = NULL;
+    delete old;
     claimCount--;
-
     return true;
 }
 
-bool front(Claim &c) {
-    if (isQueueEmpty()) {
-        cout << "Queue is empty" << endl;
-        return false;
-    }
-
-    c = claimFront->data;
+bool front(Claim& claim) {
+    if (claimFront == NULL) return false;
+    claim = claimFront->data;
     return true;
 }
 
 void displayQueue() {
-    if (isQueueEmpty()) {
-        cout << "No claims in the queue" << endl;
+    if (claimFront == NULL) {
+        cout << "No claims in the queue.\n";
         return;
     }
-
-    ClaimNode* temp = claimFront;
-    int num = 1;
-
-    while (temp != NULL) {
-        cout << num << ") ID: " << temp->data.claimId
-             << " | Item: " << temp->data.itemTag
-             << " | " << temp->data.studentName
-             << " (" << temp->data.studentId << ")"
-             << " | " << temp->data.dateSubmitted
-             << " | " << temp->data.status << endl;
-
-        cout << "   " << temp->data.claimDescription << endl;
-
-        temp = temp->next;
-        num++;
+    ClaimNode* current = claimFront;
+    int number = 1;
+    while (current != NULL) {
+        cout << number << ") ID: " << current->data.claimId
+             << " | Item: " << current->data.itemTag
+             << " | " << current->data.studentName << " (" << current->data.studentId << ")"
+             << " | " << current->data.dateSubmitted << " | " << current->data.status << '\n';
+        cout << "   " << current->data.claimDescription << '\n';
+        current = current->next;
+        number++;
     }
+}
+
+void clearQueue() {
+    Claim current;
+    while (dequeue(current)) { }
 }
