@@ -2,59 +2,65 @@
 #include <iostream>
 using namespace std;
 
-Claim stack[100];
-int top = -1;
+static Claim* claims = NULL;
+static int topIndex = -1;
+static int capacity = 0;
 
-bool isStackEmpty() {
-    return top == -1;
+bool isStackEmpty() { return topIndex == -1; }
+int stackSize() { return topIndex + 1; }
+
+bool claimExistsInStack(int claimId) {
+    for (int i = 0; i <= topIndex; i++)
+        if (claims[i].claimId == claimId) return true;
+    return false;
 }
 
-bool isFull() {
-    return top == 99;
+static bool increaseCapacity() {
+    int newCapacity = (capacity == 0) ? 5 : capacity * 2;
+    Claim* newArray = new Claim[newCapacity];
+    for (int i = 0; i <= topIndex; i++) newArray[i] = claims[i];
+    delete[] claims;
+    claims = newArray;
+    capacity = newCapacity;
+    return true;
 }
 
-int stackSize() {
-    return top + 1;
-}
-
-void push(Claim c) {
-    for (int i = 0; i <= top; i++) {
-        if (stack[i].claimId == c.claimId) {
-            cout << "Duplicate ID!\n";
-            return;
-        }
+bool push(const Claim& claim) {
+    if (claimExistsInStack(claim.claimId)) {
+        cout << "Claim ID already exists.\n";
+        return false;
     }
-
-    if (isFull())
-        cout << "Stack is full!\n";
-    else {
-        top++;
-        stack[top] = c;
-    }
+    if (topIndex + 1 == capacity) increaseCapacity();
+    claims[++topIndex] = claim;
+    return true;
 }
 
-void pop() {
-    if (isStackEmpty())
-        cout << "Stack is empty!\n";
-    else
-        top--;
+bool pop(Claim& claim) {
+    if (isStackEmpty()) return false;
+    claim = claims[topIndex--];
+    return true;
 }
 
-void peek() {
-    if (isStackEmpty())
-        cout << "Stack is empty!\n";
-    else
-        cout << stack[top].claimId << endl;
+bool peek(Claim& claim) {
+    if (isStackEmpty()) return false;
+    claim = claims[topIndex];
+    return true;
 }
 
 void displayStack() {
-    if (isStackEmpty())
-        cout << "Stack is empty!\n";
-    else {
-        for (int i = top; i >= 0; i--) {
-            cout << stack[i].claimId << " "
-                 << stack[i].studentName << " "
-                 << stack[i].status << endl;
-        }
+    if (isStackEmpty()) {
+        cout << "No recent claims.\n";
+        return;
     }
+    for (int i = topIndex; i >= 0; i--) {
+        cout << "ID: " << claims[i].claimId << " | Item: " << claims[i].itemTag
+             << " | " << claims[i].studentName << " | " << claims[i].status << '\n';
+    }
+}
+
+void clearStack() {
+    delete[] claims;
+    claims = NULL;
+    topIndex = -1;
+    capacity = 0;
 }
