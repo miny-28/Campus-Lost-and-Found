@@ -1,8 +1,7 @@
-#pragma once
-#include <iostream>
-#include <string>
+#ifndef BST_H
+#define BST_H
+
 #include "../Linked List/FoundItem.h"
-using namespace std;
 
 struct BSTNode {
     FoundItem* item;
@@ -16,3 +15,6 @@ bool insert(BSTNode*& root, FoundItem* item);
 bool deleteNode(BSTNode*& root, int tag);
 void inorderTraversal(BSTNode* root);
 void preorderTraversal(BSTNode* root);
+void deleteBST(BSTNode*& root);
+
+#endif
