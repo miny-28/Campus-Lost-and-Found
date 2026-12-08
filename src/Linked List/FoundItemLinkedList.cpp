@@ -1,185 +1,147 @@
-#include <iostream>
 #include "FoundItemLinkedList.h"
+#include <iostream>
 using namespace std;
 
-Node* head = NULL;
-int count = 0;
+static Node* head = NULL;
+static int itemCount = 0;
 
-bool isListEmpty() {
-    if (head == NULL)
+static char lowerChar(char value) {
+    if (value >= 'A' && value <= 'Z') return value + ('a' - 'A');
+    return value;
+}
+
+static int compareTextIgnoreCase(const char first[], const char second[]) {
+    int i = 0;
+    while (first[i] != '\0' && second[i] != '\0') {
+        char a = lowerChar(first[i]);
+        char b = lowerChar(second[i]);
+        if (a != b) return a - b;
+        i++;
+    }
+    return lowerChar(first[i]) - lowerChar(second[i]);
+}
+
+static bool readText(const char prompt[], char destination[], int size) {
+    while (true) {
+        cout << prompt;
+        cin.getline(destination, size);
+        if (cin.fail()) {
+            cin.clear();
+            cin.ignore(10000, '\n');
+            cout << "Input is too long. Try again.\n";
+            continue;
+        }
         return true;
-    else
-        return false;
+    }
 }
 
-int getSize() {
-    return count;
+static bool validStatus(const char status[]) {
+    return compareTextIgnoreCase(status, "Available") == 0 ||
+           compareTextIgnoreCase(status, "Claimed") == 0 ||
+           compareTextIgnoreCase(status, "Returned") == 0;
 }
+
+bool isListEmpty() { return head == NULL; }
+int getSize() { return itemCount; }
 
 FoundItem* searchFoundItem(int tag) {
-    Node* temp = head;
-
-    while (temp != NULL) {
-        if (temp->data.tag == tag)
-            return &temp->data;
-
-        temp = temp->next;
+    Node* current = head;
+    while (current != NULL) {
+        if (current->data.tag == tag) return &current->data;
+        current = current->next;
     }
-
     return NULL;
 }
 
-bool insertFoundItem(FoundItem x) {
-    if (searchFoundItem(x.tag) != NULL) {
-        cout << "Tag already exists" << endl;
+bool insertFoundItem(const FoundItem& item) {
+    if (item.tag <= 0 || searchFoundItem(item.tag) != NULL || !validStatus(item.status)) {
+        cout << "Invalid item data, status, or duplicate tag.\n";
         return false;
     }
 
-    if (x.status != "Available" && x.status != "available" &&
-    x.status != "Claimed" && x.status != "claimed" &&
-    x.status != "Returned" && x.status != "returned") {
-
-    cout << "Invalid status" << endl;
-    return false;
-}
-
     Node* newNode = new Node;
-
-    newNode->data = x;
+    newNode->data = item;
     newNode->next = NULL;
 
-    if (head == NULL) {
-        head = newNode;
-    }
+    if (head == NULL) head = newNode;
     else {
-        Node* temp = head;
-
-        while (temp->next != NULL)
-            temp = temp->next;
-
-        temp->next = newNode;
+        Node* current = head;
+        while (current->next != NULL) current = current->next;
+        current->next = newNode;
     }
-
-    count++;
-
+    itemCount++;
     return true;
 }
 
 bool deleteFoundItem(int tag) {
-    if (head == NULL) {
-        cout << "List is empty" << endl;
-        return false;
+    Node* current = head;
+    Node* previous = NULL;
+    while (current != NULL && current->data.tag != tag) {
+        previous = current;
+        current = current->next;
     }
+    if (current == NULL) return false;
 
-    Node* temp = head;
+    if (previous == NULL) head = current->next;
+    else previous->next = current->next;
 
-    if (head->data.tag == tag) {
-        head = head->next;
-
-        delete temp;
-
-        count--;
-
-        return true;
-    }
-
-    Node* prev = NULL;
-
-    while (temp != NULL && temp->data.tag != tag) {
-        prev = temp;
-        temp = temp->next;
-    }
-
-    if (temp == NULL) {
-        cout << "Not found" << endl;
-        return false;
-    }
-
-    prev->next = temp->next;
-
-    delete temp;
-
-    count--;
-
+    delete current;
+    itemCount--;
     return true;
 }
 
 bool updateFoundItem(int tag) {
-    FoundItem* x = searchFoundItem(tag);
-
-    if (x == NULL) {
-        cout << "Not found" << endl;
+    FoundItem* item = searchFoundItem(tag);
+    if (item == NULL) {
+        cout << "Item not found.\n";
         return false;
     }
 
-    cout << "Enter name: ";
-    cin >> x->itemName;
+    readText("Enter name: ", item->itemName, 100);
+    readText("Enter category: ", item->category, 50);
+    readText("Enter color: ", item->color, 50);
+    readText("Enter location: ", item->locationFound, 100);
+    readText("Enter date: ", item->dateFound, 30);
+    readText("Enter description: ", item->description, 250);
 
-    cout << "Enter category: ";
-    cin >> x->category;
-
-    cout << "Enter color: ";
-    cin >> x->color;
-
-    cout << "Enter location: ";
-    cin >> x->locationFound;
-
-    cout << "Enter date: ";
-    cin >> x->dateFound;
-
-    cout << "Enter description: ";
-    cin >> x->description;
-
-    cout << "Enter status: ";
-    cin >> x->status;
-
-    while (x->status != "Available" &&
-           x->status != "available" &&
-           x->status != "Claimed" &&
-           x->status != "claimed" &&
-           x->status != "Returned" &&
-           x->status != "returned") {
-
-        cout << "Invalid status, enter again: ";
-        cin >> x->status;
-    }
-
+    do {
+        readText("Enter status (Available/Claimed/Returned): ", item->status, 20);
+        if (!validStatus(item->status)) cout << "Invalid status.\n";
+    } while (!validStatus(item->status));
     return true;
 }
 
 void displayAllFoundItems() {
     if (head == NULL) {
-        cout << "List is empty" << endl;
+        cout << "No found items.\n";
         return;
     }
-
-    Node* temp = head;
-
-    while (temp != NULL) {
-        cout << temp->data.tag << " "
-             << temp->data.itemName << " "
-             << temp->data.category << " "
-             << temp->data.color << " "
-             << temp->data.locationFound << " "
-             << temp->data.dateFound << " "
-             << temp->data.description << " "
-             << temp->data.status << endl;
-
-        temp = temp->next;
+    Node* current = head;
+    while (current != NULL) {
+        FoundItem& x = current->data;
+        cout << "Tag: " << x.tag << " | Name: " << x.itemName
+             << " | Category: " << x.category << " | Color: " << x.color
+             << " | Location: " << x.locationFound << " | Date: " << x.dateFound
+             << " | Description: " << x.description << " | Status: " << x.status << '\n';
+        current = current->next;
     }
 }
 
 int copyFoundItems(FoundItem arr[], int maxSize) {
-    Node* temp = head;
-    int i = 0;
-
-    while (temp != NULL && i < maxSize) {
-        arr[i] = temp->data;
-
-        i++;
-
-        temp = temp->next;
+    int copied = 0;
+    Node* current = head;
+    while (current != NULL && copied < maxSize) {
+        arr[copied++] = current->data;
+        current = current->next;
     }
+    return copied;
+}
 
-    return i;
+void deleteFoundItemList() {
+    while (head != NULL) {
+        Node* old = head;
+        head = head->next;
+        delete old;
+    }
+    itemCount = 0;
 }
